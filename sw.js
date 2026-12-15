@@ -74,7 +74,7 @@ self.addEventListener("activate", event => {
         await Promise.all(
             keys
                 .filter(key =>
-                    key.startsWith("r6-randomizer-") &&
+                    key.startsWith("r6-randomizer-v3") &&
                     key !== CACHE_NAME
                 )
                 .map(key => caches.delete(key))
