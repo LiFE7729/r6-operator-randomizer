@@ -842,25 +842,50 @@ renderAll();
 
 if ("serviceWorker" in navigator) {
 
-    window.addEventListener("load", () => {
+    window.addEventListener("load", async () => {
 
-        navigator.serviceWorker
-            .register("./sw.js")
+        try {
 
-            .then(registration => {
-                console.log(
-                    "Service Worker registered:",
-                    registration.scope
+            const registration =
+                await navigator.serviceWorker.register(
+                    "./sw.js",
+                    {
+                        updateViaCache: "none"
+                    }
                 );
-            })
 
-            .catch(error => {
-                console.error(
-                    "Service Worker registration failed:",
-                    error
-                );
-            });
+            // Check for updates when the app opens.
+            await registration.update();
+
+            console.log(
+                "Service Worker registered:",
+                registration.scope
+            );
+
+            // Check again when returning to the app.
+            document.addEventListener(
+                "visibilitychange",
+                () => {
+
+                    if (
+                        document.visibilityState === "visible" &&
+                        navigator.onLine
+                    ) {
+                        registration.update().catch(console.warn);
+                    }
+
+                }
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Service Worker registration failed:",
+                error
+            );
+
+        }
 
     });
 
-}
+}4
