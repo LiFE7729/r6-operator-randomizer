@@ -517,3 +517,61 @@ body {
         background-attachment: scroll;
     }
 }
+/* ========================================
+   BARLOW TYPOGRAPHY
+======================================== */
+
+@font-face {
+    font-family: "Barlow";
+    src: url("fonts/Barlow-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Barlow";
+    src: url("fonts/Barlow-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Barlow";
+    src: url("fonts/Barlow-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Barlow";
+    src: url("fonts/Barlow-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
+/* Global font */
+body {
+    font-family: "Barlow", Arial, sans-serif;
+    font-weight: 400;
+}
+
+/* Headings and operator names */
+h1,
+h2,
+.operator-name {
+    font-weight: 700;
+}
+
+/* Buttons and roster labels */
+button,
+summary,
+.roster-name {
+    font-weight: 600;
+}
+
+/* Player names and filter labels */
+.player-name,
+.filters label,
+.squad-control {
+    font-weight: 500;
+}
