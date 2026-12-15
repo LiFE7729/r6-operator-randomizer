@@ -2,37 +2,18 @@
    R6 RANDOMIZER SERVICE WORKER
 ======================================== */
 
-const CACHE_NAME = "r6-randomizer-v1";
+// Import the existing operator database.
+importScripts("./operators.js");
 
-// Attacker portraits
-const ATTACKERS = [
-    "STRIKER", "SLEDGE", "THATCHER", "ASH",
-    "THERMITE", "TWITCH", "MONTAGNE", "GLAZ",
-    "FUZE", "BLITZ", "IQ", "BUCK",
-    "BLACKBEARD", "CAPITAO", "HIBANA", "JACKAL",
-    "YING", "ZOFIA", "DOKKAEBI", "LION",
-    "FINKA", "MAVERICK", "NOMAD", "GRIDLOCK",
-    "NOKK", "AMARU", "KALI", "IANA",
-    "ACE", "ZERO", "FLORES", "OSA",
-    "SENS", "GRIM", "BRAVA", "RAM",
-    "DEIMOS", "RAUORA", "SOLID_SNAKE"
-];
+const CACHE_NAME = "r6-randomizer-v2";
 
-// Defender portraits
-const DEFENDERS = [
-    "SENTRY", "SMOKE", "MUTE", "CASTLE",
-    "PULSE", "DOC", "ROOK", "KAPKAN",
-    "TACHANKA", "JAGER", "BANDIT", "FROST",
-    "VALKYRIE", "CAVEIRA", "ECHO", "MIRA",
-    "LESION", "ELA", "VIGIL", "MAESTRO",
-    "ALIBI", "CLASH", "KAID", "MOZZIE",
-    "WARDEN", "GOYO", "WAMAI", "ORYX",
-    "MELUSI", "ARUNI", "THUNDERBIRD", "THORN",
-    "AZAMI", "SOLIS", "FENRIR", "TUBARAO",
-    "SKOPOS", "DENARI", "NOOR"
-];
+// Automatically retrieve every operator portrait
+// directly from the operator database.
+const OPERATOR_IMAGES = Object.values(OPERATORS)
+    .flat()
+    .map(operator => `./${operator.image}`);
 
-// Files required for offline operation
+// Files required for offline operation.
 const ASSETS = [
     "./",
     "./index.html",
@@ -41,7 +22,7 @@ const ASSETS = [
     "./operators.js",
     "./manifest.json",
 
-    // Images and icons
+    // Background and icons
     "./images/R6BlueBackground.jpg",
     "./images/favicon.png",
     "./images/icon-192.png",
@@ -53,14 +34,8 @@ const ASSETS = [
     "./fonts/Barlow-SemiBold.ttf",
     "./fonts/Barlow-Bold.ttf",
 
-    // All operator portraits
-    ...ATTACKERS.map(
-        name => `./images/attack/${name}.webp`
-    ),
-
-    ...DEFENDERS.map(
-        name => `./images/defense/${name}.webp`
-    )
+    // Automatically generated operator portrait list
+    ...OPERATOR_IMAGES
 ];
 
 
@@ -72,7 +47,13 @@ self.addEventListener("install", event => {
 
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(ASSETS))
+            .then(cache => cache.addAll(
+                ASSETS.map(url =>
+                    new Request(url, {
+                        cache: "reload"
+                    })
+                )
+            ))
             .then(() => self.skipWaiting())
     );
 
@@ -85,18 +66,43 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
 
-    event.waitUntil(
-        caches.keys()
-            .then(keys => Promise.all(
-                keys
-                    .filter(key =>
-                        key.startsWith("r6-randomizer-") &&
-                        key !== CACHE_NAME
-                    )
-                    .map(key => caches.delete(key))
-            ))
-            .then(() => self.clients.claim())
-    );
+    event.waitUntil((async () => {
+
+        // Remove previous cache versions.
+        const keys = await caches.keys();
+
+        await Promise.all(
+            keys
+                .filter(key =>
+                    key.startsWith("r6-randomizer-") &&
+                    key !== CACHE_NAME
+                )
+                .map(key => caches.delete(key))
+        );
+
+        // Remove operator portraits that are no
+        // longer present in the operator database.
+        const cache = await caches.open(CACHE_NAME);
+
+        const validAssets = new Set(
+            ASSETS.map(path =>
+                new URL(path, self.registration.scope).href
+            )
+        );
+
+        const cachedRequests = await cache.keys();
+
+        await Promise.all(
+            cachedRequests
+                .filter(request =>
+                    !validAssets.has(request.url)
+                )
+                .map(request => cache.delete(request))
+        );
+
+        await self.clients.claim();
+
+    })());
 
 });
 
@@ -118,48 +124,51 @@ self.addEventListener("fetch", event => {
         return;
     }
 
-    event.respondWith(
+    event.respondWith((async () => {
 
-        // Prefer the latest online version.
-        fetch(request)
-            .then(response => {
+        const cache = await caches.open(CACHE_NAME);
 
-                if (!response.ok) {
-                    return caches.match(request)
-                        .then(cached => cached || response);
-                }
+        try {
 
-                const copy = response.clone();
+            // Prefer the latest online version.
+            const response = await fetch(request, {
+                cache: "no-cache"
+            });
 
-                event.waitUntil(
-                    caches.open(CACHE_NAME)
-                        .then(cache => cache.put(request, copy))
-                        .catch(console.warn)
-                );
+            if (response.ok) {
+
+                await cache.put(
+                    request,
+                    response.clone()
+                ).catch(console.warn);
 
                 return response;
-            })
+            }
 
-            // Fall back to cached files when offline.
-            .catch(async () => {
+            return await cache.match(request) || response;
 
-                const cached = await caches.match(request);
+        } catch (error) {
 
-                if (cached) {
-                    return cached;
-                }
+            // Use cached files when offline.
+            const cached = await cache.match(request);
 
-                if (request.mode === "navigate") {
-                    const page = await caches.match("./index.html");
+            if (cached) {
+                return cached;
+            }
 
-                    if (page) return page;
-                }
+            if (request.mode === "navigate") {
 
-                return new Response("Unavailable offline", {
-                    status: 503
-                });
+                const page = await cache.match("./index.html");
 
-            })
-    );
+                if (page) return page;
+            }
+
+            return new Response("Unavailable offline", {
+                status: 503
+            });
+
+        }
+
+    })());
 
 });
