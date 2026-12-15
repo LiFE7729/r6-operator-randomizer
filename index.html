@@ -1,1 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
+    <meta name="theme-color" content="#151917">
+
+    <title>R6 Operator Randomizer</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="operators.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<main class="container">
+
+    <!-- Header -->
+    <header class="header">
+        <div>
+            <div class="subtitle">RAINBOW SIX SIEGE</div>
+            <h1>OPERATOR RANDOMIZER</h1>
+        </div>
+
+        <button id="settingsButton"
+                class="icon-button"
+                aria-label="Settings">
+            ⚙
+        </button>
+    </header>
+
+    <!-- Attack / Defense selection -->
+    <div class="mode-switch">
+        <button class="mode-button" data-side="attack">
+            ATTACK
+        </button>
+
+        <button class="mode-button" data-side="defense">
+            DEFENSE
+        </button>
+    </div>
+
+    <!-- Randomizer controls -->
+    <section class="panel controls">
+
+        <div class="filters">
+            <label>
+                <input type="checkbox" id="shotgunOnly">
+                Shotgun Only
+            </label>
+
+            <label>
+                <input type="checkbox" id="noRepeats">
+                No Repeats
+            </label>
+        </div>
+
+        <div class="squad-control">
+            <span>Squad Size</span>
+
+            <div id="squadButtons" class="squad-buttons">
+                <button data-count="1">1</button>
+                <button data-count="2">2</button>
+                <button data-count="3">3</button>
+                <button data-count="4">4</button>
+                <button data-count="5">5</button>
+            </div>
+        </div>
+
+        <button id="randomizeButton" class="primary-button">
+            RANDOMIZE ALL
+        </button>
+
+        <p id="statusMessage" role="status"></p>
+
+    </section>
+
+    <!-- Assigned operators -->
+    <section id="results"
+             class="results"
+             aria-label="Assigned operators">
+    </section>
+
+    <!-- Match bans -->
+    <details class="panel roster-panel" id="banPanel">
+
+        <summary>Manage Operator Bans</summary>
+
+        <div class="roster-legend">
+            Tap an operator to ban or unban.
+        </div>
+
+        <div id="banRoster" class="roster-grid"></div>
+
+    </details>
+
+    <!-- Reset match -->
+    <button id="resetButton" class="reset-button">
+        RESET MATCH
+    </button>
+
+</main>
+
+<!-- Settings -->
+<dialog id="settingsDialog">
+
+    <div class="dialog-header">
+        <h2>SETTINGS</h2>
+
+        <button id="closeSettings"
+                class="icon-button"
+                aria-label="Close settings">
+            ×
+        </button>
+    </div>
+
+    <label class="setting">
+        <span>Randomization Animation</span>
+        <input type="checkbox" id="animationEnabled">
+    </label>
+
+    <details class="roster-panel">
+
+        <summary>Manage Disabled Operators</summary>
+
+        <p class="roster-legend">
+            Disabled operators remain unavailable until
+            manually re-enabled, even after resetting a match.
+        </p>
+
+        <div class="mode-switch">
+            <button class="disabled-mode"
+                    data-disabled-side="attack">
+                ATTACK
+            </button>
+
+            <button class="disabled-mode"
+                    data-disabled-side="defense">
+                DEFENSE
+            </button>
+        </div>
+
+        <div id="disabledRoster" class="roster-grid"></div>
+
+    </details>
+
+</dialog>
+
+</body>
+</html>
