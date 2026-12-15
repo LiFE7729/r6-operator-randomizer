@@ -618,6 +618,9 @@ function renderRoster(container, side, type) {
 
 function updateControls() {
 
+    // Apply the active side's color scheme.
+    document.body.dataset.side = state.side;
+
     document.querySelectorAll(".mode-button")
         .forEach(button => {
 
