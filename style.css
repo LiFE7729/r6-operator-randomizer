@@ -575,3 +575,38 @@ summary,
 .squad-control {
     font-weight: 500;
 }
+/* ========================================
+   SIEGE BLUE THEME
+======================================== */
+
+:root {
+    --background: #141923;
+    --panel: rgba(32, 41, 56, 0.92);
+    --surface: #303d50;
+    --border: #46566e;
+    --accent: #526f9c;
+    --accent-hover: #6e8fbd;
+    --text: #e2e8f0;
+    --muted: #aab6c8;
+    --danger: #a94b4b;
+    --warning: #c5a15c;
+}
+
+/* Operator portrait background */
+.portrait {
+    background: radial-gradient(
+        ellipse at center,
+        #465b79,
+        #202938 80%
+    );
+}
+
+/* Banning menu portrait background */
+.roster-portrait {
+    background: #1a2230;
+}
+
+/* Settings window */
+dialog {
+    background: #202938;
+}
